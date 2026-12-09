@@ -384,6 +384,16 @@ select option{background:var(--bg3)}
 .home-hi{font-family:'DM Serif Display',serif;font-size:28px;letter-spacing:-.4px;padding:8px 20px 0}
 .home-hi span{color:var(--accent)}
 .home-sub{font-size:14px;color:var(--text2);padding:4px 20px 18px}
+.sm-intro{font-size:13px;color:var(--text2);line-height:1.55;margin:4px 0 14px}
+.sm-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;margin-bottom:10px}
+.sm-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sm-nom{font-size:15px;font-weight:600}
+.sm-tags{display:flex;gap:6px;flex:none}
+.sm-p{font-size:12px;font-weight:700;color:var(--accent)}
+.sm-k{font-size:12px;color:var(--text3)}
+.sm-ing{margin:8px 0 0 18px;font-size:12.5px;color:var(--text2);line-height:1.6}
+.sm-note{font-size:11px;color:var(--text3);line-height:1.5;margin:6px 2px 20px}
+.tt-row{padding:10px 16px;border-bottom:1px solid var(--border)}
 .profils{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:18px}
 .pf-q{font-size:20px;font-weight:600;color:var(--text)}
 .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:380px}
@@ -672,6 +682,9 @@ select option{background:var(--bg3)}
 </div>
 
 <!-- PAGE LISTE DE COURSES -->
+<!-- PAGE MENU DE JOHANNA -->
+<div class="page" id="page-jmenus"><div id="jmenusContent"></div></div>
+
 <div class="page" id="page-courses">
   <div class="section-title">Liste de courses<div class="section-sub">Semaine par semaine, à partir du planning</div></div>
   <div id="coursesBody"></div>
@@ -1925,7 +1938,7 @@ function initPreloaded(){
 // =================================================================
 // NAV
 // =================================================================
-const PAGE_TITLES={pick:'Séance de sport',training:'Séance de sport',choose:'Séance de sport',menus:'Menu',courses:'Liste de courses',poids:'Poids',balance:'Poids',progress:'Calorie',garmin:'DATA',data:'Data',holidays:'Séance Holidays'};
+const PAGE_TITLES={jmenus:'Menu',pick:'Séance de sport',training:'Séance de sport',choose:'Séance de sport',menus:'Menu',courses:'Liste de courses',poids:'Poids',balance:'Poids',progress:'Calorie',garmin:'DATA',data:'Data',holidays:'Séance Holidays'};
 function showPage(id,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const pg=document.getElementById('page-'+id); if(pg)pg.classList.add('active');
@@ -1942,6 +1955,7 @@ function showPage(id,btn){
   if(id==='progress')renderProgress();
   if(id==='garmin')renderFeedbackHist();
   if(id==='menus')renderMenus();
+  if(id==='jmenus')renderJMenus();
   if(id==='courses')renderCourses();
   if(id==='poids')renderPoids();
   if(id==='data')renderData();
@@ -2616,7 +2630,7 @@ function renderData(){
   const qd=document.getElementById('qk-date'); if(qd&&!qd.value) qd.value=today();
 }
 window.addEventListener('online',function(){ if(typeof syncNow==='function') syncNow(false); });
-const APP_BUILD='v78 · 09/12/2026';
+const APP_BUILD='v79 · 09/12/2026';
 // Version visible dès la page d'accueil : c'est le seul moyen de savoir en 2 secondes
 // si la mise en ligne a bien pris ou si l'iPhone sert encore l'ancienne version en cache.
 // Jours où une séance de muscu a eu lieu : journal de l'app + activités Garmin.
@@ -3334,6 +3348,7 @@ function renderSession(){
       </div>
       <div class="exo-expand" id="ee-${i}">
         <div class="illus-tip" style="padding:11px 16px;border-bottom:1px solid var(--border)">${ex.tip}</div>
+        ${JO?`<div class="tt-row"><a class="vis-link tt" style="display:block" target="_blank" rel="noopener" href="${ttURL(exVariantName(ex)+' technique')}">♪ Voir « ${exVariantName(ex)} » sur TikTok</a></div>`:''}
         ${exoVisualHTML(ex,i)}
         ${hasVar?`<div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
           <span style="font-size:11px;color:var(--text2)">Machine</span>
@@ -4582,6 +4597,48 @@ function yogaBlocHTML(){
         +'<button class="btn btn-primary" style="margin:0;width:auto;padding:0 14px" onclick="logYoga()">Fait ✓</button></div>')
     +'</div>'+(y?'<span class="wz-badge" style="background:var(--accent);color:#111">fait ✓</span>':'')+'</div>';
 }
+// ---- Menu de Johanna : smoothies proteines, ingredients de supermarche ----
+// Valeurs pour 100 g (ou 100 ml) : [proteines g, kcal]. Tables de composition courantes, arrondies.
+const SM_NUT={skyr:[10,63], fblanc:[7.5,75], psuisse:[9,100], yaourt:[4,65], lait:[3.3,46], jusorange:[0.7,45],
+  banane:[1.1,90], fraise:[0.7,32], rouges:[1,45], myrtille:[0.7,57], framboise:[1.2,52], cerise:[1,60], mangue:[0.8,65],
+  ananas:[0.5,50], kiwi:[1,60], pomme:[0.3,52], peche:[0.9,40], epinard:[2.9,23], avoine:[13,370], miel:[0.3,320],
+  cacao:[20,380], amandep:[21,600], noix:[15,680], datte:[2,280], cafe:[0,2]};
+// [cle, grammes, libelle]
+const SMOOTHIES=[
+ ['Banane-chocolat',[['skyr',150,'1 pot de skyr nature (150 g)'],['lait',200,'1 grand verre de lait (200 ml)'],['banane',100,'1 banane'],['cacao',7,'1 c. à soupe de cacao non sucré'],['miel',7,'1 c. à café de miel']]],
+ ['Fraise-banane',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait (150 ml)'],['fraise',100,'6 à 8 fraises'],['banane',60,'½ banane']]],
+ ['Fruits rouges',[['fblanc',150,'150 g de fromage blanc'],['lait',150,'1 verre de lait'],['rouges',100,'1 bol de fruits rouges surgelés'],['miel',7,'1 c. à café de miel']]],
+ ['Mangue-vanille',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['mangue',100,'1 bol de mangue (surgelée ou fraîche)'],['cafe',0,'quelques gouttes d’extrait de vanille']]],
+ ['Ananas-banane',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['ananas',100,'2 tranches d’ananas'],['banane',50,'½ petite banane']]],
+ ['Petit-déjeuner avoine',[['skyr',150,'1 pot de skyr nature'],['lait',200,'1 grand verre de lait'],['avoine',30,'3 c. à soupe de flocons d’avoine'],['banane',60,'½ banane'],['cafe',0,'1 pincée de cannelle']]],
+ ['Pomme-cannelle',[['fblanc',150,'150 g de fromage blanc'],['lait',150,'1 verre de lait'],['pomme',100,'1 petite pomme épluchée'],['avoine',20,'2 c. à soupe de flocons d’avoine'],['cafe',0,'1 pincée de cannelle']]],
+ ['Myrtille-avoine',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['myrtille',80,'1 poignée de myrtilles (surgelées)'],['avoine',20,'2 c. à soupe de flocons d’avoine']]],
+ ['Moka',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['cafe',50,'1 expresso refroidi'],['cacao',7,'1 c. à soupe de cacao non sucré'],['miel',7,'1 c. à café de miel']]],
+ ['Vert doux',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['epinard',30,'1 poignée de jeunes pousses d’épinard'],['banane',80,'1 petite banane'],['pomme',50,'½ pomme']]],
+ ['Kiwi-banane',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['kiwi',75,'1 kiwi'],['banane',60,'½ banane']]],
+ ['Pêche',[['fblanc',150,'150 g de fromage blanc'],['lait',150,'1 verre de lait'],['peche',120,'1 pêche ou 2 oreillons au sirop léger égouttés']]],
+ ['Framboise-amande',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['framboise',100,'1 bol de framboises (surgelées)'],['amandep',10,'1 c. à soupe d’amande en poudre']]],
+ ['Orange-mangue',[['skyr',150,'1 pot de skyr nature'],['jusorange',100,'1 petit verre de jus d’orange'],['mangue',80,'½ bol de mangue']]],
+ ['Banane-noix',[['skyr',150,'1 pot de skyr nature'],['lait',200,'1 grand verre de lait'],['banane',100,'1 banane'],['noix',15,'4 cerneaux de noix']]],
+ ['Chocolat-fraise',[['fblanc',150,'150 g de fromage blanc'],['lait',150,'1 verre de lait'],['fraise',100,'6 à 8 fraises'],['cacao',7,'1 c. à soupe de cacao non sucré']]],
+ ['Petits-suisses fraise',[['psuisse',180,'3 petits-suisses nature'],['lait',150,'1 verre de lait'],['fraise',100,'6 à 8 fraises']]],
+ ['Datte-cannelle',[['skyr',150,'1 pot de skyr nature'],['lait',200,'1 grand verre de lait'],['datte',16,'2 dattes dénoyautées'],['cafe',0,'1 pincée de cannelle']]],
+ ['Cerise',[['skyr',150,'1 pot de skyr nature'],['lait',150,'1 verre de lait'],['cerise',100,'1 bol de cerises dénoyautées (surgelées)']]],
+ ['Tropical',[['skyr',150,'1 pot de skyr nature'],['lait',100,'½ verre de lait'],['ananas',60,'1 tranche d’ananas'],['mangue',60,'½ bol de mangue'],['banane',50,'½ petite banane']]]
+];
+function smTotaux(ing){ let p=0,k=0; ing.forEach(function(x){ const n=SM_NUT[x[0]]||[0,0]; p+=n[0]*x[1]/100; k+=n[1]*x[1]/100; }); return {p:Math.round(p), k:Math.round(k/5)*5}; }
+function renderJMenus(){
+  const el=document.getElementById('jmenusContent'); if(!el)return;
+  el.innerHTML='<div class="sm-intro"><div class="form-title" style="margin:0 0 6px">Smoothies</div>'
+    +'Un verre à la collation, <b>en plus</b> des repas : 15 à 30 g de protéines sans avoir à manger plus. '
+    +'Tout se mixe 30 secondes. Les fruits surgelés rendent le smoothie épais et frais.</div>'
+    +SMOOTHIES.map(function(r){ const t=smTotaux(r[1]);
+      return '<div class="sm-card"><div class="sm-head"><div class="sm-nom">'+r[0]+'</div>'
+        +'<div class="sm-tags"><span class="sm-p">'+t.p+' g prot.</span><span class="sm-k">'+t.k+' kcal</span></div></div>'
+        +'<ul class="sm-ing">'+r[1].map(function(x){ return '<li>'+x[2]+'</li>'; }).join('')+'</ul></div>';
+    }).join('')
+    +'<div class="sm-note">Valeurs approximatives, calculées à partir de tables de composition courantes. Le skyr et le fromage blanc varient selon la marque : l’étiquette fait foi.</div>';
+}
 // ---- Choix du profil (page d'accueil sans profil) ----
 function choisirProfil(id){ location.href=location.pathname+'?p='+id; }
 function changerProfil(){ location.href=location.pathname; }
@@ -4729,7 +4786,8 @@ if(!PROFIL){
   if(JO){
     appliquerProfilJohanna();
     // Johanna : seulement les entrainements (+ la sauvegarde, sans laquelle tout peut se perdre)
-    ['tile-menus','tile-poids','tile-holidays'].forEach(function(id){ const t=document.getElementById(id); if(t) t.style.display='none'; });
+    ['tile-poids','tile-holidays'].forEach(function(id){ const t=document.getElementById(id); if(t) t.style.display='none'; });
+    const tm=document.getElementById('tile-menus'); if(tm) tm.onclick=function(){ showPage('jmenus'); };
     const td=document.getElementById('tile-data'); if(td) td.querySelector('.tile-lbl').textContent='Sauvegarde';
   }
   document.getElementById('pfTag').textContent=PROFILS[PROFIL].nom+' · changer';
