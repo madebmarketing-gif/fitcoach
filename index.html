@@ -739,6 +739,7 @@ select option{background:var(--bg3)}
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn btn-primary" style="margin-top:0;width:auto;padding:0 16px" onclick="saveSyncCfg()">Enregistrer</button>
       <button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="syncNow(true)">↻ Synchroniser</button>
+      <button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="pullSheet()">⬇️ Récupérer depuis la feuille</button>
       <button class="btn" style="margin-top:0;width:auto;padding:0 16px" onclick="clearSyncCfg()">Désactiver</button>
     </div>
     <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.5">Chaque appareil porte un nom :
@@ -1708,6 +1709,26 @@ async function syncNow(manual){
   }
   syncBusy=false;
 }
+// Sens descendant : la feuille renvoie tout ce qu'elle contient et l'app le fusionne.
+// Rien n'est efface ici : une seance deja presente reste telle quelle, les charges
+// gardent la plus recente. Sert a remettre a jour un autre appareil ou un navigateur purge.
+async function pullSheet(){
+  const cfg=syncCfg();
+  if(!cfg){ toast('Configure d\u2019abord l\u2019URL et la phrase de passe'); return; }
+  if(!navigator.onLine){ toast('Hors ligne \u2014 réessaie plus tard'); return; }
+  toast('Récupération depuis la feuille\u2026');
+  try{
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({pass:cfg.pass, device:cfg.dev, action:'pull'}),redirect:'follow'});
+    const j=await r.json();
+    if(!j||!j.ok||!j.data){ toast('Refusé : '+((j&&j.err)||'réponse vide')); return; }
+    const n0=(ST.sessionLog||[]).length, a0=(ST.activities||[]).length;
+    mergePayload(j.data); repairCharges(); save();
+    const ds=(ST.sessionLog||[]).length-n0, da=(ST.activities||[]).length-a0;
+    try{ renderWeekTabs(); renderSession(); renderPick(); renderHomeCount(); renderData(); renderSyncInfo(); }catch(e){}
+    toast(ds||da ? 'Récupéré : '+ds+' séance(s) et '+da+' activité(s) ajoutées ✓' : 'Déjà à jour ✓');
+  }catch(e){ toast('La feuille n\u2019a pas répondu \u2014 réessaie'); }
+}
 function syncCounts(j){
   const parts=[];
   if(j.seances!==undefined)parts.push(j.seances+' s\u00e9ance(s)');
@@ -2595,7 +2616,7 @@ function renderData(){
   const qd=document.getElementById('qk-date'); if(qd&&!qd.value) qd.value=today();
 }
 window.addEventListener('online',function(){ if(typeof syncNow==='function') syncNow(false); });
-const APP_BUILD='v76 · 09/12/2026';
+const APP_BUILD='v77 · 09/12/2026';
 // Version visible dès la page d'accueil : c'est le seul moyen de savoir en 2 secondes
 // si la mise en ligne a bien pris ou si l'iPhone sert encore l'ancienne version en cache.
 // Jours où une séance de muscu a eu lieu : journal de l'app + activités Garmin.
