@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>FitCoach</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%235f8f00' d='M4 23h7v18H4zM12 15h9v34h-9zM21 28h22v8H21zM43 15h9v34h-9zM53 23h7v18h-7z'/%3E%3C/svg%3E">
 <!-- PWA / iOS : installable en plein écran via "Ajouter à l'écran d'accueil" -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -144,7 +145,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .gd-ar{flex:0 0 auto;color:var(--text3);font-size:18px}
 .exo-free{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);
   background:rgba(251,191,36,.14);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:1px}
-.xx-block{padding:14px 16px;border-top:1px solid var(--border);background:var(--bg3)}
+.save-block{margin-top:16px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg2)}
+.xx-block{margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg2)}
 .xx-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .xx-nm{font-size:13px;font-weight:600}
 .xx-ds{font-size:11.5px;color:var(--text2);margin-top:2px}
@@ -231,6 +233,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .mrc-s{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12.5px;color:var(--text3)}
 .mrc-s.on{color:var(--text)}
 .mrc-s.on .mrc-v{color:var(--blue);font-weight:600}
+.mrc-s.ses.on .mrc-v{color:var(--accent)}
+.mrc-s.ses .mrc-v{white-space:nowrap;text-align:right}
 .mrc-note{font-size:11px;color:var(--text3);margin-top:6px;line-height:1.45}
 .charge-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .charge-label{font-size:12px;color:var(--text2);min-width:80px}
@@ -332,6 +336,7 @@ select option{background:var(--bg3)}
 .day-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:6px 12px;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer;font-family:inherit}
 /* SÉRIES (bouton Valider + chrono) */
 .sets-wrap{padding:2px 0}
+.etage{padding:9px 16px;font-size:12px;font-weight:600;color:var(--accent);background:var(--bg3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);letter-spacing:.2px}
 .sd-tag{display:inline-block;min-width:16px;padding:1px 4px;margin-left:4px;border-radius:4px;background:var(--bg4);color:var(--accent);font-size:10px;font-weight:700;text-align:center;vertical-align:middle}
 .set-row{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border)}
 .set-row:last-child{border-bottom:none}
@@ -1194,7 +1199,7 @@ const EXO = {
      tip:'Pieds largeur épaules, pointes légèrement en V. Descendez jusqu\'à ce que les cuisses soient parallèles au sol. Gardez le dos droit et les genoux alignés sur les orteils.',
      svg:'squat'},
   presse:{id:'presse', name:'Presse à cuisses', sets:3, reps:12, restSec:90, initCharge:60, prog:5, muscles:['Quadriceps','Fessiers'],
-     tip:'Pieds à largeur de bassin sur la plateforme. Descendez lentement jusqu\'à 90°, poussez sans verrouiller les genoux.',
+     tip:'Bout des orteils sur la ligne 2, toujours la même. Pieds à largeur de bassin, pointes un peu ouvertes. Descendez lentement vers 90° et arrêtez-vous avant que le bas du dos décolle du dossier. Poussez sans verrouiller les genoux.',
      svg:'presse'},
   fentes:{id:'fentes', name:'Fentes haltères', sets:3, reps:10, restSec:90, initCharge:10, prog:2, uni:true, muscles:['Quadriceps','Fessiers','Équilibre'],
      tip:'Un grand pas en avant, genou arrière à 2 cm du sol. Buste droit, genou avant ne dépasse pas l\'orteil.',
@@ -1255,9 +1260,9 @@ const EXO = {
   pullover:{id:'pullover', name:'Pull-over haltère', sets:3, reps:12, restSec:90, initCharge:14, prog:2, muscles:['Dorsaux','Grand dentelé','Abdominaux'],
      tip:'Allongé, haltère tenu à deux mains bras tendus au-dessus de la poitrine. Descendez derrière la tête sans creuser le dos : ce sont les abdos qui empêchent les côtes de s\'ouvrir.',
      svg:'pulldown'},
-  sideplank:{id:'sideplank', name:'Gainage latéral', sets:3, reps:0, restSec:30, initCharge:0, prog:0, uni:true,
+  sideplank:{id:'sideplank', name:'Gainage latéral', sets:3, reps:0, restSec:30, initCharge:0, prog:0, uni:true, bloc:true,
      isTime:true, timeReps:30, muscles:['Obliques','Carré des lombes','Moyen fessier'],
-     tip:'3 maintiens de 30 secondes de chaque côté, gauche puis droite sans repos entre les deux. Sur le coude, corps aligné de la tête aux pieds, bassin haut et hanches empilées. Si le bas du dos tire, plie les genoux — la position reste efficace.',
+     tip:'3 maintiens de 30 secondes côté gauche, puis 3 côté droit, 30 secondes de repos entre chaque. Sur le coude, corps aligné de la tête aux pieds, bassin haut et hanches empilées. Si le bas du dos tire, plie les genoux — la position reste efficace.',
      svg:'planche'},
   totalabdo:{id:'totalabdo', name:'Total Abdominal', sets:3, reps:20, restSec:45, initCharge:45, prog:5,
      muscles:['Grand droit','Transverse','Fléchisseurs de hanche'],
@@ -1267,17 +1272,20 @@ const EXO = {
 
 // 3 séances full-body : chaque groupe musculaire est stimulé 3×/semaine,
 // ce qui protège la masse musculaire pendant la sèche.
+const ETAGE={squat:'haut',bench:'haut',incline:'haut',rowing:'haut',rdl:'haut',curl:'haut',rowuni:'haut',fentes:'haut',
+  lateral:'haut',flyinc:'haut',pullover:'haut',presse:'bas',pectoral:'bas',lowrow:'bas',dips:'bas',pulldown:'bas',
+  facepull:'bas',triceps:'bas',totalabdo:'bas'};
 const SEANCE_1 = {
   id:'S1', label:'Séance 1', sub:'Full-body — Force', icon:'🔴', tag:'tag-a', si:'si-a',
-  exercises:[ EXO.squat, EXO.bench, EXO.dips, EXO.pulldown, EXO.rowuni, EXO.fentes, EXO.lateral, EXO.planche, EXO.totalabdo ]
+  exercises:[ EXO.squat, EXO.bench, EXO.rowuni, EXO.fentes, EXO.lateral, EXO.dips, EXO.pulldown, EXO.totalabdo, EXO.planche ]
 };
 const SEANCE_2 = {
   id:'S2', label:'Séance 2', sub:'Full-body — Charnière', icon:'🟢', tag:'tag-b', si:'si-b',
-  exercises:[ EXO.rdl, EXO.incline, EXO.pectoral, EXO.rowing, EXO.lowrow, EXO.presse, EXO.curl, EXO.sideplank, EXO.totalabdo ]
+  exercises:[ EXO.rdl, EXO.incline, EXO.rowing, EXO.curl, EXO.presse, EXO.pectoral, EXO.lowrow, EXO.totalabdo, EXO.sideplank ]
 };
 const SEANCE_3 = {
   id:'S3', label:'Séance 3', sub:'Full-body — Volume', icon:'🟣', tag:'tag-a', si:'si-a',
-  exercises:[ EXO.presse, EXO.bench, EXO.flyinc, EXO.pulldown, EXO.pullover, EXO.fentes, EXO.facepull, EXO.triceps, EXO.planche, EXO.sideplank ]
+  exercises:[ EXO.bench, EXO.flyinc, EXO.pullover, EXO.fentes, EXO.presse, EXO.pulldown, EXO.facepull, EXO.triceps, EXO.planche, EXO.sideplank ]
 };
 
 const SEANCE_CARDIO = {
@@ -1451,7 +1459,7 @@ let ST = {
   balanceData:[], activities:[], doneExos:{}, seriesState:{},
   dailyWeights:{}, charges:{}, feedbacks:[], progOn:true, progOffSince:null, celebre:null,
   nutrition:[], lastStrength:null, lastWizard:null, exoVariant:{}, mealLog:{}, rules:{},
-  sessionLog:[], pickedSeance:null, pickedDate:null, warmup:{}, visOpen:{}, extraExos:{},
+  sessionLog:[], pickedSeance:null, pickedDate:null, warmup:{}, visOpen:{}, extraExos:{}, sessStart:{},
   weekStart: weekStartDate(),
 };
 let restIntervals={};
@@ -1513,6 +1521,7 @@ function applyPayload(p){
   ST.warmup=p.warmup||{};
   ST.visOpen=p.visOpen||{};
   ST.extraExos=p.extraExos||{};
+  ST.sessStart=p.sessStart||{};
 }
 function load(){
   const s=localStorage.getItem(DKEY);
@@ -1573,7 +1582,7 @@ function recalerCharges(){
 }
 function payload(){
   return {
-    v:25, savedAt:new Date().toISOString(), sessionLog:ST.sessionLog, pickedSeance:ST.pickedSeance, pickedDate:ST.pickedDate, warmup:ST.warmup, visOpen:ST.visOpen, extraExos:ST.extraExos,
+    v:25, savedAt:new Date().toISOString(), sessionLog:ST.sessionLog, pickedSeance:ST.pickedSeance, pickedDate:ST.pickedDate, warmup:ST.warmup, visOpen:ST.visOpen, extraExos:ST.extraExos, sessStart:ST.sessStart,
     balanceData:ST.balanceData, activities:ST.activities,
     doneExos:ST.doneExos, seriesState:ST.seriesState,
     dailyWeights:ST.dailyWeights, charges:ST.charges,
@@ -1743,6 +1752,10 @@ function mergePayload(p){
     if(!a || nb>=na) ST.seriesState[k]=b;
   });
   ST.warmup=ST.warmup||{}; Object.assign(ST.warmup, p.warmup||{});
+  // Debut de seance : le plus tot des deux gagne.
+  ST.sessStart=ST.sessStart||{};
+  Object.keys(p.sessStart||{}).forEach(function(k){ const a=ST.sessStart[k], b=p.sessStart[k];
+    if(b && (!a || b<a)) ST.sessStart[k]=b; });
   if((p.celebre||'')>(ST.celebre||'')) ST.celebre=p.celebre;
   if(p.progOn!==undefined && (p.progOffSince||'')>(ST.progOffSince||'')){
     ST.progOn=p.progOn!==false; ST.progOffSince=p.progOffSince||null;
@@ -1959,7 +1972,8 @@ function renderPick(){
         <span style="color:${o.walkOK?'var(--accent)':'var(--text)'};font-weight:700">🚶 ${o.walkMin}/${o.walkCible} min de marche</span>
         <span style="color:var(--text2)">${o.walkOK?'objectif atteint ✓':(o.walkCible-o.walkMin)+' min restantes'}</span>
       </div>
-      <div class="mrc-slots">${marcheSlotsHTML(o)}</div>`;
+      <div class="mrc-slots">${marcheSlotsHTML(o)}</div>
+      <div class="mrc-slots">${seanceSlotsHTML()}</div>`;
   }
   renderPalier();
   renderPickLast();
@@ -2071,6 +2085,22 @@ function marcheSlotsHTML(o){
       ? 'Les '+o.walkCible+' min sont faites — le nombre de sorties n\u2019a pas d\u2019importance.'
       : 'L\u2019objectif tombe dès '+o.walkCible+' min au total, en une sortie ou en deux.')+'</div>';
 }
+function seanceSlotsHTML(){
+  const wk=weekSessions();
+  let tMin=0, tK=0, nMes=0;
+  const rows=STRENGTH_ORDER.map(function(id){
+    const l=wk.filter(function(x){return x.seanceId===id;}).sort(function(a,b){return a.date<b.date?1:-1;})[0];
+    const nom=SEANCE_MAP[id].label+' · '+((SESSION_ROLE[id]||{}).title||'');
+    let v='—';
+    if(l){ const m=sessMinutes(l);
+      if(m){ const k=sessKcal(m); tMin+=m; tK+=k; nMes++; v=fmtDate(l.date)+' · '+m+' min · ≈ '+k+' kcal'; }
+      else v=fmtDate(l.date)+' · durée non mesurée'; }
+    return '<div class="mrc-s ses'+(l?' on':'')+'"><span class="mrc-n">'+nom+'</span><span class="mrc-v">'+v+'</span></div>';
+  });
+  return rows.join('')+(nMes>1?'<div class="mrc-note">Total mesuré : '+tMin+' min · ≈ '+tK+' kcal. '
+    +'Estimation : environ '+Math.round(sessKcal(60)/10)*10+' kcal par heure de musculation à son poids.</div>'
+    :'<div class="mrc-note">Durée : du premier geste dans l\u2019app à la sauvegarde. Calories estimées, pas mesurées.</div>');
+}
 function renderPickLast(){
   const el=document.getElementById('pickLast'); if(!el)return;
   const L=lastLoggedSession();
@@ -2138,8 +2168,10 @@ function exSides(ex){ return (ex&&ex.uni)?2:1; }
 function exRounds(ex,ts){ return ex.sets+((ts&&ts.extra)||0); }
 function exSets(ex,ts){ return exRounds(ex,ts)*exSides(ex); }
 // Numero de tour et cote d'une ligne de serie : G puis D, tour apres tour.
-function setNo(ex,s){ return exSides(ex)===2?Math.floor(s/2)+1:s+1; }
-function sideTag(ex,s){ return exSides(ex)===2?' <span class="sd-tag">'+(s%2===0?'G':'D')+'</span>':''; }
+// Deux ordres possibles : en alternance (G, D, G, D...) ou par bloc (tout le cote gauche, puis le droit).
+function sideOf(ex,s,ts){ if(exSides(ex)!==2) return ''; return ex.bloc ? (s<exRounds(ex,ts)?'G':'D') : (s%2===0?'G':'D'); }
+function setNo(ex,s,ts){ if(exSides(ex)!==2) return s+1; const r=exRounds(ex,ts); return ex.bloc ? (s<r?s+1:s-r+1) : Math.floor(s/2)+1; }
+function sideTag(ex,s,ts){ const d=sideOf(ex,s,ts); return d?' <span class="sd-tag">'+d+'</span>':''; }
 
 // ---------- JOURNAL DES SÉANCES (par date réelle) ----------
 function todayIdx(){ return new Date().getDay()===0?6:new Date().getDay()-1; }
@@ -2284,8 +2316,30 @@ function checkSemaineComplete(){
     : 'Les '+o.total+' séances de la semaine sont faites.');
   return true;
 }
+// Debut de seance = premier geste fait dans l'app le jour meme (echauffement coche,
+// serie a blanc ou serie validee). Une seance remplie apres coup n'a pas de debut.
+function markStart(){
+  const s=curSeance(); if(!s||s.id==='M1')return;
+  const d=ST.pickedDate||today(); if(d!==today())return;
+  const k=s.id+'|'+d; ST.sessStart=ST.sessStart||{};
+  if(!ST.sessStart[k]) ST.sessStart[k]=new Date().toISOString();
+}
+// Duree en minutes entre le debut et la sauvegarde ; null si inconnue ou aberrante.
+function sessMinutes(l){
+  if(!l||!l.start||!l.end)return null;
+  const m=Math.round((Date.parse(l.end)-Date.parse(l.start))/60000);
+  return (m>=5&&m<=300)?m:null;
+}
+// Musculation : MET 3,5 (Compendium, circuit de renforcement modere). Estimation, pas une mesure.
+const MET_MUSCU=3.5;
+function sessKcal(min){ const p=lastKnownWeight()||107; return Math.round(MET_MUSCU*3.5*p/200*min); }
 function pushLogEntry(e){
   if(!e)return false;
+  const prev=(ST.sessionLog||[]).find(function(l){return l.date===e.date&&l.seanceId===e.seanceId;});
+  const st=(ST.sessStart||{})[e.seanceId+'|'+e.date]||(prev&&prev.start)||null;
+  if(st) e.start=st;
+  // Fin = derniere sauvegarde du jour meme. Une retouche un autre jour ne rallonge pas la seance.
+  e.end=(today()===e.date)?new Date().toISOString():((prev&&prev.end)||null);
   ST.sessionLog=(ST.sessionLog||[]).filter(function(l){return !(l.date===e.date&&l.seanceId===e.seanceId);});
   ST.sessionLog.push(e); ST.lastStrength=e.seanceId; save(); flushSync();
   if(e.seanceId!=='M1') setTimeout(checkSemaineComplete,350);
@@ -2496,7 +2550,7 @@ function renderData(){
   const qd=document.getElementById('qk-date'); if(qd&&!qd.value) qd.value=today();
 }
 window.addEventListener('online',function(){ if(typeof syncNow==='function') syncNow(false); });
-const APP_BUILD='v68 · 07/12/2026';
+const APP_BUILD='v74 · 09/12/2026';
 // Version visible dès la page d'accueil : c'est le seul moyen de savoir en 2 secondes
 // si la mise en ligne a bien pris ou si l'iPhone sert encore l'ancienne version en cache.
 // Jours où une séance de muscu a eu lieu : journal de l'app + activités Garmin.
@@ -2775,7 +2829,7 @@ function getWarm(seance){
 function toggleWarmStep(step){
   const s=curSeance(); if(!s)return;
   const w=getWarm(s);
-  if(w[step]) delete w[step]; else w[step]=true;
+  if(w[step]) delete w[step]; else { w[step]=true; markStart(); }
   save(); renderSession();
 }
 function warmupDone(seance){
@@ -3139,7 +3193,13 @@ function renderSession(){
     ${warmupHTML(seance)}
     <div class="exo-list">`;
 
+  let etagePrec='haut'; // l'echauffement se fait en haut
   curExercises().forEach((ex,i)=>{
+    const et=ETAGE[ex.id];
+    if(et && et!==etagePrec){
+      html+=`<div class="etage">${et==='bas'?'⬇︎ On descend — la suite est en bas':'⬆︎ On monte — la suite est en haut'}</div>`;
+      etagePrec=et;
+    }
     const tk=exSeriesKey(seance,ex,i);
     const ts=getTS(tk);
     const vName=exVariantName(ex);
@@ -3163,26 +3223,27 @@ function renderSession(){
       if(s<doneCount){
         const wS=(ts.w&&ts.w[s]!=null)?ts.w[s]:null;
         const wTxt=(!ex.isTime&&wS)?' × <b style="color:var(--accent)">'+wS+' kg</b>':'';
-        seriesHTML+=`<div class="set-row"><div class="set-lbl done">✓ Série ${setNo(ex,s)}${sideTag(ex,s)}</div>`
+        seriesHTML+=`<div class="set-row"><div class="set-lbl done">✓ Série ${setNo(ex,s,ts)}${sideTag(ex,s,ts)}</div>`
           +`<div class="set-done-val">${ts.done[s]}${unit}${wTxt}</div>`
           +`<button class="set-del" onclick="removeSet('${tk}',${i},${s})" aria-label="Supprimer la série ${s+1}">−</button></div>`;
       } else if(s===doneCount && ts.resting){
         seriesHTML+=`<div class="rest-row"><div class="set-lbl" style="color:var(--amber)">⏱ Repos</div><div class="cd" id="cd-${tk}">${ts.restLeft}s</div><button class="set-validate rest" onclick="skipRest('${tk}',${i})">Passer ⏭</button></div>`;
       } else if(s===doneCount){
         if(ex.isTime){
-          seriesHTML+=`<div class="set-row"><div class="set-lbl">Série ${setNo(ex,s)}${sideTag(ex,s)}</div><div class="set-done-val">maintien ${ex.timeReps}s</div><button class="set-start" id="st-${tk}" onclick="startWork('${tk}',${i})"><span id="cd-${tk}">▶ ${ex.timeReps}s</span></button></div>`;
+          seriesHTML+=`<div class="set-row"><div class="set-lbl">Série ${setNo(ex,s,ts)}${sideTag(ex,s,ts)}</div><div class="set-done-val">maintien ${ex.timeReps}s</div><button class="set-start" id="st-${tk}" onclick="startWork('${tk}',${i})"><span id="cd-${tk}">▶ ${ex.timeReps}s</span></button></div>`;
         } else {
           const pend=ts.pending ?? ex.reps;
           // Poids de CETTE serie, modifiable directement sur la ligne.
           const wIn=(ex.initCharge>0)
             ? `<div class="set-w"><input type="number" id="sw-${tk}" value="${chVal}" step="2.5" min="0" inputmode="decimal"><span>kg</span></div>`
             : '';
-          seriesHTML+=`<div class="set-row live"><div class="set-lbl">S${setNo(ex,s)}${sideTag(ex,s)}</div>${wIn}
+          seriesHTML+=`<div class="set-row live"><div class="set-lbl">S${setNo(ex,s,ts)}${sideTag(ex,s,ts)}</div>${wIn}
             <div class="stepper"><button onclick="stepReps('${tk}',${i},-1)">−</button><span class="rv" id="rv-${tk}">${pend}</span><button onclick="stepReps('${tk}',${i},1)">+</button></div>
             <button class="set-validate" onclick="validateSet('${tk}',${i})">✓</button></div>`;
         }
       } else {
-        seriesHTML+=`<div class="set-row"><div class="set-lbl pending">Série ${setNo(ex,s)}${sideTag(ex,s)}</div><div class="set-done-val" style="color:var(--text3)">${ex.isTime?ex.timeReps+'s':ex.reps+' reps'}</div><button class="set-del" onclick="removeSet('${tk}',${i},${s})" aria-label="Supprimer la série ${s+1}">−</button></div>`;
+        seriesHTML+=`<div class="set-row"><div class="set-lbl pending">Série ${setNo(ex,s,ts)}${sideTag(ex,s,ts)}</div>`
+          +`<div class="set-done-val" style="color:var(--text3)">${ex.isTime?ex.timeReps+'s':ex.reps+' reps'}</div><button class="set-del" onclick="removeSet('${tk}',${i},${s})" aria-label="Supprimer la série ${s+1}">−</button></div>`;
       }
     }
     seriesHTML+='</div>';
@@ -3253,15 +3314,15 @@ function renderSession(){
   const nbExtra=effList.length-seance.exercises.length;
   const all=nbDone>=effList.length;
   html+=`</div>
-    ${extrasHTML(seance)}
-    <div style="padding:14px 16px;border-top:1px solid var(--border)">
+  </div>
+    <div class="save-block">
       <button class="btn ${nbDone?'btn-primary':''}" style="margin-top:0;width:100%${nbDone?'':';opacity:.5'}" onclick="saveSessionDone()">💾 Sauvegarder la séance</button>
       <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">
         ${nbDone?`${nbDone}/${effList.length} exercices${nbExtra?' (dont '+nbExtra+' libre'+(nbExtra>1?'s':'')+')':''} · ${nbSets} séries — enregistrée au ${fmtDate(ST.pickedDate||today())}${all?'':' (séance partielle)'}`
                 :'Valide au moins une série pour pouvoir enregistrer'}
       </div>
     </div>
-  </div>`;
+  ${extrasHTML(seance)}`;
   document.getElementById('sessionContent').innerHTML=html;
 }
 
@@ -3492,6 +3553,7 @@ function blancRow(tk,i,ex){
     +'<button class="set-validate" onclick="saveWarm(\''+tk+'\','+i+')">Valider ✓</button></div>';
 }
 function saveWarm(tk,i){
+  markStart();
   const ts=getTS(tk);
   const ew=document.getElementById('ww-'+tk), er=document.getElementById('wr-'+tk);
   const w=parseFloat(ew?ew.value:''), r=parseInt(er?er.value:'',10);
@@ -3515,6 +3577,7 @@ function stepReps(tk,i,d){
 }
 function validateSet(tk,i){
   const ex=curEx(i); if(!ex)return; const ts=getTS(tk);
+  markStart();
   const reps=ex.isTime?ex.timeReps:(ts.pending ?? ex.reps);
   // Chaque serie fige la charge affichee au moment ou elle est validee :
   // changer la charge entre deux series donne donc bien deux poids differents.
@@ -3532,10 +3595,12 @@ function validateSet(tk,i){
   ts.done.push(reps); ts.pending=null;
   beep(880,120); setTimeout(()=>beep(1100,160),140);
   if(ts.done.length>=exSets(ex,ts)){ ST.doneExos[curExoKey(i)]=true; save(); toast('Exercice terminé ✓'); autoLogIfComplete(); renderSession(); openExo(i); }
-  else if(exSides(ex)===2 && ts.done.length%2===1){ save(); renderSession(); openExo(i); }
+  // Entre le cote gauche et le cote droit : repos court (30 s max), le repos complet vient apres le droit.
+  else if(exSides(ex)===2 && !ex.bloc && ts.done.length%2===1){ startRest(tk,i,Math.min(ex.restSec,30)); }
   else { startRest(tk,i,ex.restSec); }
 }
 function startWork(tk,i){
+  markStart();
   const ex=curEx(i); if(!ex)return;
   const b=document.getElementById('st-'+tk); if(b)b.disabled=true;
   runCountdown(tk,ex.timeReps,()=>validateSet(tk,i));
