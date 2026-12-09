@@ -2616,7 +2616,7 @@ function renderData(){
   const qd=document.getElementById('qk-date'); if(qd&&!qd.value) qd.value=today();
 }
 window.addEventListener('online',function(){ if(typeof syncNow==='function') syncNow(false); });
-const APP_BUILD='v77 · 09/12/2026';
+const APP_BUILD='v78 · 09/12/2026';
 // Version visible dès la page d'accueil : c'est le seul moyen de savoir en 2 secondes
 // si la mise en ligne a bien pris ou si l'iPhone sert encore l'ancienne version en cache.
 // Jours où une séance de muscu a eu lieu : journal de l'app + activités Garmin.
@@ -4520,29 +4520,42 @@ const SESSION_ROLE={
   M1:{ title:'Marche longue', desc:'Deux sorties en zone basse dans la semaine, 150 min au total — ou une seule si tu préfères tout faire d\'un coup. C\'est la séance qui cible la graisse viscérale : le déficit se creuse par la durée, pas par l\'intensité.' },
   H5:{ title:'Holidays — full-body', desc:'Trois gros mouvements en charges modérées pour finir la semaine sans creuser la fatigue.' },
 };
-// Programme de Johanna : 2 seances full-body (tonifier + prendre du muscle) a la Basic-Fit,
-// + yoga le lundi. Charges de depart prudentes : la premiere seance sert a les caler.
+// Programme de Johanna (valide le 09/12) : 60 kg / 1,76 m, silhouette fine, cervicales sensibles.
+// Objectif : tonifier + prendre du muscle. Mardi A, jeudi B, yoga le lundi. Moins d'une heure.
+// Cervicales : pas de barre sur la nuque, pas de developpe au-dessus de la tete, pas de crunch.
+// Le dos recoit le plus de travail (4 tirages / semaine) : il couvre les os et tient les epaules.
 function appliquerProfilJohanna(){
-  EXO.hipthrust={id:'hipthrust', name:'Hip thrust barre', sets:3, reps:10, restSec:90, initCharge:20, prog:5,
+  EXO.goblet={id:'goblet', name:'Goblet squat', sets:3, reps:10, restSec:90, initCharge:8, prog:2,
+    muscles:['Quadriceps','Fessiers'], svg:'squat',
+    tip:'Un haltère tenu debout contre la poitrine, coudes vers le bas. Descends entre les genoux, buste droit, talons au sol. Regard devant : la nuque reste neutre.'};
+  EXO.hipthrust={id:'hipthrust', name:'Hip thrust', sets:3, reps:10, restSec:90, initCharge:20, prog:5,
     muscles:['Fessiers','Ischio-jambiers'], svg:'rdl',
-    tip:'Haut du dos calé sur le banc, barre sur les hanches (avec la mousse). Pousse dans les talons, serre les fessiers en haut 1 seconde, menton rentré. Le bas du dos ne se cambre pas.'};
-  EXO.shoulderpress={id:'shoulderpress', name:'Shoulder press (machine)', sets:3, reps:10, restSec:90, initCharge:15, prog:2.5,
-    muscles:['Épaules','Triceps'], svg:'lateral',
-    tip:'Dos collé au dossier, poignées à hauteur d\u2019épaules. Pousse sans verrouiller les coudes, redescends lentement.'};
-  ETAGE.hipthrust='haut'; ETAGE.shoulderpress='bas';
-  const R={squat:[3,10,20], hipthrust:[3,10,20], incline:[3,10,6], lateral:[3,12,3], presse:[3,12,40], pulldown:[3,10,25],
-    totalabdo:[3,15,25], rdl:[3,10,20], fentes:[3,8,4], rowuni:[3,10,8], curl:[3,12,10], lowrow:[3,10,25],
-    shoulderpress:[3,10,15], pectoral:[3,12,20], triceps:[3,12,10]};
-  Object.keys(R).forEach(function(k){ const e=EXO[k]; e.sets=R[k][0]; e.reps=R[k][1]; e.initCharge=R[k][2]; if(e.restSec>90) e.restSec=90; });
+    tip:'Haut du dos calé sur le banc (ou machine), charge sur les hanches avec la mousse. Pousse dans les talons, serre les fessiers en haut 1 seconde. Menton rentré, la tête suit le buste : elle ne bascule pas en arrière.'};
+  EXO.chestpress={id:'chestpress', name:'Chest press (machine)', sets:3, reps:10, restSec:90, initCharge:20, prog:5,
+    muscles:['Pectoraux','Triceps'], svg:'bench',
+    tip:'Dos et tête collés au dossier, poignées à hauteur de poitrine. Pousse sans verrouiller les coudes, reviens lentement.'};
+  ETAGE.goblet='haut'; ETAGE.hipthrust='haut'; ETAGE.chestpress='bas';
+  ALTS.rdl=['Soulevé de terre roumain haltères','Soulevé de terre roumain barre','Leg curl allongé'];
+  // [series, reps, charge de depart, repos]
+  const R={goblet:[3,10,8,90], hipthrust:[3,10,20,90], incline:[3,10,6,90], rowuni:[3,10,8,75], presse:[3,12,40,90],
+    pulldown:[3,10,25,90], rdl:[3,10,8,90], fentes:[3,8,4,75], lateral:[3,12,3,60], lowrow:[3,10,25,90],
+    chestpress:[3,10,20,90], facepull:[3,15,10,60]};
+  Object.keys(R).forEach(function(k){ const e=EXO[k]; e.sets=R[k][0]; e.reps=R[k][1]; e.initCharge=R[k][2]; e.restSec=R[k][3]; });
+  EXO.rdl.prog=2;
+  EXO.pulldown.tip='Barre tirée DEVANT, vers le haut de la poitrine — jamais derrière la nuque. Buste légèrement incliné en arrière, épaules basses, coudes vers les hanches.';
+  EXO.rdl.tip='Un haltère dans chaque main. Genoux légèrement fléchis, pousse les fesses en arrière, haltères le long des cuisses jusqu’aux genoux. Dos plat, regard vers le sol à 2 m : la nuque ne se relève pas.';
+  EXO.facepull.tip='Corde à hauteur du visage. Tire vers le front en écartant les mains, coudes hauts. Léger : c’est un exercice de posture, il tient les épaules en arrière.';
   EXO.planche.sets=3; EXO.planche.timeReps=30;
+  EXO.planche.tip='Sur les avant-bras, corps aligné. Regarde le sol entre tes mains : la tête dans le prolongement du dos, sans la laisser tomber ni la relever. Arrête dès que le bassin s’affaisse.';
   EXO.sideplank.sets=3; EXO.sideplank.timeReps=20;
-  EXO.sideplank.tip='3 maintiens de 20 secondes côté gauche, puis 3 côté droit, 30 secondes de repos entre chaque. Sur le coude, corps aligné de la tête aux pieds, bassin haut. Genoux pliés si c\u2019est trop dur au début.';
-  SEANCE_1.label='Séance A'; SEANCE_1.sub='Full-body — Bas du corps & poussée';
-  SEANCE_1.exercises=[EXO.squat, EXO.hipthrust, EXO.incline, EXO.lateral, EXO.presse, EXO.pulldown, EXO.totalabdo, EXO.planche];
-  SEANCE_2.label='Séance B'; SEANCE_2.sub='Full-body — Fessiers & dos';
-  SEANCE_2.exercises=[EXO.rdl, EXO.fentes, EXO.rowuni, EXO.curl, EXO.lowrow, EXO.shoulderpress, EXO.pectoral, EXO.triceps, EXO.sideplank];
-  SESSION_ROLE.S1={title:'Bas du corps & poussée', desc:'Squat, hip thrust et presse pour les jambes et les fessiers, développé incliné et élévations pour le haut. Charges légères au début : on cale la technique.'};
-  SESSION_ROLE.S2={title:'Fessiers & dos', desc:'Soulevé de terre roumain et fentes pour l\u2019arrière des jambes, rowing et tirages pour le dos, épaules et bras pour la tonicité.'};
+  EXO.sideplank.tip='3 maintiens de 20 secondes côté gauche, puis 3 côté droit, 30 secondes de repos entre chaque. Sur le coude, corps aligné, tête dans l’axe. Genoux pliés si c’est trop dur au début.';
+  SEANCE_1.label='Séance A'; SEANCE_1.sub='Mardi — Jambes & poussée';
+  SEANCE_1.exercises=[EXO.goblet, EXO.hipthrust, EXO.incline, EXO.rowuni, EXO.presse, EXO.pulldown, EXO.planche];
+  SEANCE_2.label='Séance B'; SEANCE_2.sub='Jeudi — Chaîne arrière & dos';
+  SEANCE_2.exercises=[EXO.rdl, EXO.fentes, EXO.lateral, EXO.lowrow, EXO.chestpress, EXO.facepull, EXO.sideplank];
+  SESSION_ROLE.S1={title:'Jambes & poussée', desc:'Goblet squat, hip thrust et presse pour les jambes et les fessiers ; développé incliné, rowing et tirage pour le haut. Deux premières semaines légères : on apprend les mouvements.'};
+  SESSION_ROLE.S2={title:'Chaîne arrière & dos', desc:'Soulevé de terre roumain et fentes pour l’arrière des jambes ; low row et tirage visage pour le dos et la posture ; chest press et élévations pour le haut.'};
+  SESSION_DAY.S1=1; SESSION_DAY.S2=3;
   STRENGTH_ORDER.length=2;
 }
 // ---- Yoga (Johanna, le lundi) : une activite saisie a la main ----
