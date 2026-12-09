@@ -2630,7 +2630,7 @@ function renderData(){
   const qd=document.getElementById('qk-date'); if(qd&&!qd.value) qd.value=today();
 }
 window.addEventListener('online',function(){ if(typeof syncNow==='function') syncNow(false); });
-const APP_BUILD='v79 · 09/12/2026';
+const APP_BUILD='v80 · 09/12/2026';
 // Version visible dès la page d'accueil : c'est le seul moyen de savoir en 2 secondes
 // si la mise en ligne a bien pris ou si l'iPhone sert encore l'ancienne version en cache.
 // Jours où une séance de muscu a eu lieu : journal de l'app + activités Garmin.
@@ -3202,6 +3202,13 @@ const EXVIS={
 };
 
 function ttURL(q){ return 'https://www.tiktok.com/search?q='+encodeURIComponent(q); }
+// L'appli TikTok ignore le texte d'une recherche ouverte par lien : elle s'ouvre sur une recherche vide.
+// Les pages de hashtag, elles, s'ouvrent bien dans l'appli. Hashtags anglais : bien plus de videos de technique.
+const TT_TAG={goblet:'gobletsquat', hipthrust:'hipthrust', incline:'inclinedumbbellpress', rowuni:'dumbbellrow',
+  presse:'legpress', pulldown:'latpulldown', planche:'plank', rdl:'romaniandeadlift', fentes:'lunges',
+  lateral:'lateralraises', lowrow:'seatedrow', chestpress:'chestpress', facepull:'facepull', sideplank:'sideplank'};
+function ttTag(ex){ return TT_TAG[ex.id] || exVariantName(ex).normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toLowerCase(); }
+function ttTagURL(ex){ return 'https://www.tiktok.com/tag/'+encodeURIComponent(ttTag(ex)); }
 function ytURL(q){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q); }
 
 // Bloc replié par défaut : muscles + mouvement + consignes + liens vidéo
@@ -3348,7 +3355,8 @@ function renderSession(){
       </div>
       <div class="exo-expand" id="ee-${i}">
         <div class="illus-tip" style="padding:11px 16px;border-bottom:1px solid var(--border)">${ex.tip}</div>
-        ${JO?`<div class="tt-row"><a class="vis-link tt" style="display:block" target="_blank" rel="noopener" href="${ttURL(exVariantName(ex)+' technique')}">♪ Voir « ${exVariantName(ex)} » sur TikTok</a></div>`:''}
+        ${JO?`<div class="tt-row vis-links" style="margin:0"><a class="vis-link tt" target="_blank" rel="noopener" href="${ttTagURL(ex)}">♪ TikTok #${ttTag(ex)}</a>`
+          +`<a class="vis-link yt" target="_blank" rel="noopener" href="${ytURL(exVariantName(ex)+' technique')}">▶ YouTube</a></div>`:''}
         ${exoVisualHTML(ex,i)}
         ${hasVar?`<div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
           <span style="font-size:11px;color:var(--text2)">Machine</span>
