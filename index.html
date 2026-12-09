@@ -384,6 +384,15 @@ select option{background:var(--bg3)}
 .home-hi{font-family:'DM Serif Display',serif;font-size:28px;letter-spacing:-.4px;padding:8px 20px 0}
 .home-hi span{color:var(--accent)}
 .home-sub{font-size:14px;color:var(--text2);padding:4px 20px 18px}
+.profils{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:18px}
+.pf-q{font-size:20px;font-weight:600;color:var(--text)}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:380px}
+.pf-btn{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:26px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;font-family:inherit}
+.pf-ic{font-size:46px;line-height:1}
+.pf-nom{font-size:17px;font-weight:600;color:var(--text)}
+.pf-note{font-size:12px;color:var(--text3);text-align:center;max-width:300px;line-height:1.5}
+.pf-tag{width:auto;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--text2);font-family:inherit;cursor:pointer}
+.header{justify-content:space-between}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
 .tile{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;transition:transform .12s,border-color .15s}
 .tile:active{transform:scale(.97)}
@@ -466,10 +475,22 @@ select option{background:var(--bg3)}
   <div class="wz-dots" id="wz-dots"></div>
 </div>
 
+<!-- ========================= CHOIX DU PROFIL ========================= -->
+<div class="profils" id="profils" style="display:none">
+  <div class="logo" style="font-size:30px">Fit<span>Coach</span></div>
+  <div class="pf-q">Qui s'entraîne ?</div>
+  <div class="pf-grid">
+    <button class="pf-btn" onclick="choisirProfil('clement')"><span class="pf-ic">🏋️‍♂️</span><span class="pf-nom">Clément</span></button>
+    <button class="pf-btn" onclick="choisirProfil('johanna')"><span class="pf-ic">🧘‍♀️</span><span class="pf-nom">Johanna</span></button>
+  </div>
+  <div class="pf-note">Chaque profil a son programme et ses données, totalement séparés.</div>
+</div>
+
 <div class="app">
 
 <div class="header">
   <div class="logo" style="cursor:pointer" onclick="goHome()" title="Accueil">Fit<span>Coach</span></div>
+  <button class="pf-tag" id="pfTag" onclick="changerProfil()"></button>
 </div>
 
 <div class="backbar" id="backbar" style="display:none">
@@ -480,10 +501,10 @@ select option{background:var(--bg3)}
 <div class="page active" id="page-home">
   <div class="home-grid" style="padding-top:16px">
     <div class="tile" onclick="openSeance()"><div class="tile-ic" style="background:rgba(200,240,96,.15)">🏋️</div><div class="tile-lbl">Séance de sport</div></div>
-    <div class="tile" onclick="showPage('menus')"><div class="tile-ic" style="background:rgba(62,207,176,.15)">🍽️</div><div class="tile-lbl">Menu</div></div>
-    <div class="tile" onclick="showPage('poids')"><div class="tile-ic" style="background:rgba(91,156,246,.15)">⚖️</div><div class="tile-lbl">Poids</div></div>
-    <div class="tile" onclick="showPage('data')"><div class="tile-ic" style="background:rgba(167,139,250,.15)">📊</div><div class="tile-lbl">Data</div></div>
-    <div class="tile wide" onclick="showPage('holidays')"><div class="tile-ic" style="background:rgba(251,191,36,.15)">🏝️</div><div class="tile-lbl">Séance Holidays</div></div>
+    <div class="tile" id="tile-menus" onclick="showPage('menus')"><div class="tile-ic" style="background:rgba(62,207,176,.15)">🍽️</div><div class="tile-lbl">Menu</div></div>
+    <div class="tile" id="tile-poids" onclick="showPage('poids')"><div class="tile-ic" style="background:rgba(91,156,246,.15)">⚖️</div><div class="tile-lbl">Poids</div></div>
+    <div class="tile" id="tile-data" onclick="showPage('data')"><div class="tile-ic" style="background:rgba(167,139,250,.15)">📊</div><div class="tile-lbl">Data</div></div>
+    <div class="tile wide" id="tile-holidays" onclick="showPage('holidays')"><div class="tile-ic" style="background:rgba(251,191,36,.15)">🏝️</div><div class="tile-lbl">Séance Holidays</div></div>
   </div>
   <div class="card" id="homeCount" style="margin:18px 20px 0"></div>
   <div id="homeBuild" style="text-align:center;font-size:11px;color:var(--text3);margin-top:16px;letter-spacing:.03em;line-height:1.6"></div>
@@ -1473,13 +1494,23 @@ function yesterday(){ const d=new Date(); d.setDate(d.getDate()-1); return d.toI
 function fmtDate(d){ if(!d)return''; const p=d.split('-'); return p[2]+'/'+p[1]; }
 function fmtSec(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 
-const DKEY='fc5', MKEY='fitcoach_mirror';
+// ---- PROFILS ----
+// Le profil vient de l'adresse : ?p=clement ou ?p=johanna. Sans profil, on affiche le choix.
+// Chaque profil a ses propres cles de stockage : les donnees ne se melangent jamais.
+// Clement garde exactement ses cles d'origine (suffixe vide).
+const PROFILS={clement:{nom:'Clément',sfx:''}, johanna:{nom:'Johanna',sfx:'_jo'}};
+const PROFIL=(function(){ const m=/[?&]p=(clement|johanna)(?:&|$)/.exec(location.search); return m?m[1]:null; })();
+const PSFX=PROFIL?PROFILS[PROFIL].sfx:'';
+const JO=(PROFIL==='johanna');
+// Une cle de stockage appartient-elle au profil courant ?
+function cleDuProfil(k){ return PSFX ? k.slice(-PSFX.length)===PSFX : !/_jo$/.test(k); }
+const DKEY='fc5'+PSFX, MKEY='fitcoach_mirror'+PSFX;
 // Cherche la sauvegarde la plus riche parmi toutes les clés fitcoach du navigateur
 function bestStored(){
   let best=null,bestScore=-1,bestAt='';
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
-    if(!/^(fc\d*|fitcoach)/i.test(k)) continue;
+    if(!/^(fc\d*|fitcoach)/i.test(k) || !cleDuProfil(k)) continue;
     try{
       const p=JSON.parse(localStorage.getItem(k));
       if(!p||typeof p!=='object') continue;
@@ -1602,7 +1633,7 @@ function save(){
 // Sens unique : l'app pousse, la feuille reçoit. localStorage reste la source
 // de vérité, la synchro est opportuniste et son échec est silencieux.
 // Config gardée hors de payload() : ni exportée, ni partagée par erreur.
-const SKEY='fc_syncUrl', SPKEY='fc_syncPass', SLKEY='fc_lastSync', SDKEY='fc_device';
+const SKEY='fc_syncUrl'+PSFX, SPKEY='fc_syncPass'+PSFX, SLKEY='fc_lastSync'+PSFX, SDKEY='fc_device'+PSFX;
 let syncTimer=null, syncFP='', syncBusy=false;
 
 function deviceName(){
@@ -1711,7 +1742,7 @@ function exportData(){
   a.download='fitcoach_'+today()+'.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  localStorage.setItem('fc_lastExport',new Date().toISOString());
+  localStorage.setItem('fc_lastExport'+PSFX,new Date().toISOString());
   renderBackupInfo(); toast('Sauvegarde exportée ✓');
 }
 function importData(ev){
@@ -1777,7 +1808,7 @@ function scanBackups(){
   const found=[];
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
-    if(!/^(fc\d*|fitcoach)/i.test(k)) continue;
+    if(!/^(fc\d*|fitcoach)/i.test(k) || !cleDuProfil(k)) continue;
     try{
       const p=JSON.parse(localStorage.getItem(k)); if(!p||typeof p!=='object')continue;
       found.push({k, ex:Object.keys(p.doneExos||{}).length, ch:Object.keys(p.charges||{}).length, at:p.savedAt||''});
@@ -1795,7 +1826,7 @@ function restoreKey(k){
 function renderBackupInfo(){
   renderSyncInfo();
   const el=document.getElementById('backupInfo'); if(!el)return;
-  const last=localStorage.getItem('fc_lastExport');
+  const last=localStorage.getItem('fc_lastExport'+PSFX);
   const n=Object.keys(ST.doneExos).length;
   const days=last?Math.floor((Date.now()-new Date(last))/86400000):null;
   el.innerHTML=`${n} exercices validés · ${ST.balanceData.length} pesées en mémoire<br>`+
@@ -1851,6 +1882,7 @@ function forceSeedKcal(){
 }
 
 function initPreloaded(){
+  if(JO){ if(localStorage.getItem(DKEY)||bestStored()) load(); save(); return; }
   if(!localStorage.getItem(DKEY) && !bestStored()){
     ST.balanceData=PRELOADED.balanceData;
     ST.dailyWeights=PRELOADED.dailyWeights;
@@ -1965,14 +1997,14 @@ function renderPick(){
         <span style="color:${o.done>=o.total?'var(--accent)':'var(--text)'};font-weight:700">${o.done}/${o.total} séances</span>
         <span style="color:var(--text2)">${o.done>=o.total?'Objectif atteint 💪':(o.total-o.done)+' restante'+((o.total-o.done)>1?'s':'')}</span>
       </div>
-      <div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;margin-top:12px">
+      ${JO?'':`<div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;margin-top:12px">
         <div style="height:10px;border-radius:5px;background:${o.walkOK?'var(--accent)':'var(--blue)'};width:${Math.min(100,Math.round(o.walkMin/o.walkCible*100))}%;transition:width .4s"></div>
       </div>
       <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px">
         <span style="color:${o.walkOK?'var(--accent)':'var(--text)'};font-weight:700">🚶 ${o.walkMin}/${o.walkCible} min de marche</span>
         <span style="color:var(--text2)">${o.walkOK?'objectif atteint ✓':(o.walkCible-o.walkMin)+' min restantes'}</span>
       </div>
-      <div class="mrc-slots">${marcheSlotsHTML(o)}</div>
+      <div class="mrc-slots">${marcheSlotsHTML(o)}</div>`}
       <div class="mrc-slots">${seanceSlotsHTML()}</div>`;
   }
   renderPalier();
@@ -2011,7 +2043,7 @@ function renderPick(){
     +`${wOK?'objectif atteint ✓, le nombre de sorties n\u2019a pas d\u2019importance.'
           :'l\u2019objectif tombe dès '+MARCHE_CIBLE_MIN+' min au total, en une sortie ou en deux.'}</div>`;
   c.innerHTML=`<div class="form-title" style="margin:16px 0 10px">Quelle séance veux-tu faire aujourd'hui ?</div>${blocs}`
-    +`<div class="form-title" style="margin:18px 0 10px">Sorties de la semaine</div>${marche}`;
+    +(JO?yogaBlocHTML():`<div class="form-title" style="margin:18px 0 10px">Sorties de la semaine</div>${marche}`);
 }
 function dateAddDays(d,n){
   const t=new Date(d+'T00:00:00'); t.setDate(t.getDate()+n);
@@ -2093,13 +2125,15 @@ function seanceSlotsHTML(){
     const nom=SEANCE_MAP[id].label+' · '+((SESSION_ROLE[id]||{}).title||'');
     let v='—';
     if(l){ const m=sessMinutes(l);
-      if(m){ const k=sessKcal(m); tMin+=m; tK+=k; nMes++; v=fmtDate(l.date)+' · '+m+' min · ≈ '+k+' kcal'; }
+      if(m){ const k=sessKcal(m); tMin+=m; tK+=(k||0); nMes++; v=fmtDate(l.date)+' · '+m+' min'+(k?' · ≈ '+k+' kcal':''); }
       else v=fmtDate(l.date)+' · durée non mesurée'; }
     return '<div class="mrc-s ses'+(l?' on':'')+'"><span class="mrc-n">'+nom+'</span><span class="mrc-v">'+v+'</span></div>';
   });
-  return rows.join('')+(nMes>1?'<div class="mrc-note">Total mesuré : '+tMin+' min · ≈ '+tK+' kcal. '
+  if(JO){ const y=weekYoga()[0];
+    rows.push('<div class="mrc-s ses'+(y?' on':'')+'"><span class="mrc-n">Yoga · lundi</span><span class="mrc-v">'+(y?fmtDate(y.date)+' · '+yogaMin(y)+' min':'—')+'</span></div>'); }
+  return rows.join('')+(nMes>1&&tK?'<div class="mrc-note">Total mesuré : '+tMin+' min · ≈ '+tK+' kcal. '
     +'Estimation : environ '+Math.round(sessKcal(60)/10)*10+' kcal par heure de musculation à son poids.</div>'
-    :'<div class="mrc-note">Durée : du premier geste dans l\u2019app à la sauvegarde. Calories estimées, pas mesurées.</div>');
+    :'<div class="mrc-note">Durée : de la première à la dernière série validée (échauffement non compté). Calories estimées, pas mesurées.</div>');
 }
 function renderPickLast(){
   const el=document.getElementById('pickLast'); if(!el)return;
@@ -2230,6 +2264,12 @@ function buildLogEntry(seanceId,dateStr,keyFn){
             warm:ts.warm||null, isTime:!!ex.isTime, libre:!!ex.libre};
   }).filter(function(e){return e.sets.length>0;});
   if(!all.length) return null;
+  let t0=null, t1=null;
+  list.forEach(function(ex,i){
+    const ts=ST.seriesState[keyFn(i,ex)]||{};
+    const tt=(Array.isArray(ts.t)?ts.t:[]).concat(ts.warm&&ts.warm.t?[ts.warm.t]:[]);
+    tt.forEach(function(x){ if(typeof x!=='number')return; if(t0===null||x<t0)t0=x; if(t1===null||x>t1)t1=x; });
+  });
   const volume=all.reduce(function(t,e){
     if(e.isTime) return t;
     return t+e.sets.reduce(function(a,r,k){
@@ -2238,7 +2278,8 @@ function buildLogEntry(seanceId,dateStr,keyFn){
   },0);
   return {date:dateStr, seanceId:seanceId, label:seance.label, role:(SESSION_ROLE[seanceId]||{}).title||'',
     exos:all, volume:Math.round(volume), nbExos:all.length, totalExos:list.length,
-    warmup:warmupDone(seance), savedAt:new Date().toISOString()};
+    warmup:warmupDone(seance), savedAt:new Date().toISOString(),
+    tFirst:t0?new Date(t0).toISOString():null, tLast:t1?new Date(t1).toISOString():null};
 }
 // ---- Ajout d'un exercice non prévu au programme ----
 function addExtraExo(){
@@ -2332,14 +2373,18 @@ function sessMinutes(l){
 }
 // Musculation : MET 3,5 (Compendium, circuit de renforcement modere). Estimation, pas une mesure.
 const MET_MUSCU=3.5;
-function sessKcal(min){ const p=lastKnownWeight()||107; return Math.round(MET_MUSCU*3.5*p/200*min); }
+function sessKcal(min){ const p=lastKnownWeight()||(JO?null:107); return p?Math.round(MET_MUSCU*3.5*p/200*min):null; }
 function pushLogEntry(e){
   if(!e)return false;
   const prev=(ST.sessionLog||[]).find(function(l){return l.date===e.date&&l.seanceId===e.seanceId;});
   const st=(ST.sessStart||{})[e.seanceId+'|'+e.date]||(prev&&prev.start)||null;
-  if(st) e.start=st;
-  // Fin = derniere sauvegarde du jour meme. Une retouche un autre jour ne rallonge pas la seance.
-  e.end=(today()===e.date)?new Date().toISOString():((prev&&prev.end)||null);
+  if(e.tFirst&&e.tLast){ e.start=e.tFirst; e.end=e.tLast; }
+  else {
+    if(st) e.start=st;
+    // Fin = derniere sauvegarde du jour meme. Une retouche un autre jour ne rallonge pas la seance.
+    e.end=(today()===e.date)?new Date().toISOString():((prev&&prev.end)||null);
+  }
+  delete e.tFirst; delete e.tLast;
   ST.sessionLog=(ST.sessionLog||[]).filter(function(l){return !(l.date===e.date&&l.seanceId===e.seanceId);});
   ST.sessionLog.push(e); ST.lastStrength=e.seanceId; save(); flushSync();
   if(e.seanceId!=='M1') setTimeout(checkSemaineComplete,350);
@@ -2410,7 +2455,7 @@ function weekWalkMin(){
 }
 function weekObjective(){
   const done=weekSessions().filter(function(l){return l.seanceId!=='M1';}).length;
-  const total=3;
+  const total=STRENGTH_ORDER.length;
   const sorties=weekWalkOutings(), min=weekWalkMin();
   return {done:Math.min(done,total), total,
     walks:sorties.length, walkTotal:MARCHE_SORTIES,
@@ -2550,7 +2595,7 @@ function renderData(){
   const qd=document.getElementById('qk-date'); if(qd&&!qd.value) qd.value=today();
 }
 window.addEventListener('online',function(){ if(typeof syncNow==='function') syncNow(false); });
-const APP_BUILD='v74 · 09/12/2026';
+const APP_BUILD='v76 · 09/12/2026';
 // Version visible dès la page d'accueil : c'est le seul moyen de savoir en 2 secondes
 // si la mise en ligne a bien pris ou si l'iPhone sert encore l'ancienne version en cache.
 // Jours où une séance de muscu a eu lieu : journal de l'app + activités Garmin.
@@ -3498,6 +3543,7 @@ function removeSet(tk,i,sIdx){
   if(sIdx<ts.done.length){
     ts.done.splice(sIdx,1);
     if(Array.isArray(ts.w)) ts.w.splice(sIdx,1);
+    if(Array.isArray(ts.t)) ts.t.splice(sIdx,1);
   } else {
     if(exRounds(ex,ts)<=1){ toast('Il faut garder au moins une série'); return; }
     ts.extra=(ts.extra||0)-1;
@@ -3558,7 +3604,7 @@ function saveWarm(tk,i){
   const ew=document.getElementById('ww-'+tk), er=document.getElementById('wr-'+tk);
   const w=parseFloat(ew?ew.value:''), r=parseInt(er?er.value:'',10);
   if(isNaN(r)){ toast('Indique au moins le nombre de reps'); return; }
-  ts.warm={w:isNaN(w)?0:w, r:r};
+  ts.warm={w:isNaN(w)?0:w, r:r, t:Date.now()};
   save(); if(typeof flushSync==='function') flushSync();
   renderSession(); openExo(i); toast('Série à blanc notée');
 }
@@ -3592,6 +3638,8 @@ function validateSet(tk,i){
     ST.charges[exChargeKey(ex)]={charge:wSet, date:ST.pickedDate||today()};
   }
   ts.w.push(wSet);
+  ts.t=Array.isArray(ts.t)?ts.t:[]; while(ts.t.length<ts.done.length) ts.t.push(null);
+  ts.t.push(Date.now());
   ts.done.push(reps); ts.pending=null;
   beep(880,120); setTimeout(()=>beep(1100,160),140);
   if(ts.done.length>=exSets(ex,ts)){ ST.doneExos[curExoKey(i)]=true; save(); toast('Exercice terminé ✓'); autoLogIfComplete(); renderSession(); openExo(i); }
@@ -4451,6 +4499,58 @@ const SESSION_ROLE={
   M1:{ title:'Marche longue', desc:'Deux sorties en zone basse dans la semaine, 150 min au total — ou une seule si tu préfères tout faire d\'un coup. C\'est la séance qui cible la graisse viscérale : le déficit se creuse par la durée, pas par l\'intensité.' },
   H5:{ title:'Holidays — full-body', desc:'Trois gros mouvements en charges modérées pour finir la semaine sans creuser la fatigue.' },
 };
+// Programme de Johanna : 2 seances full-body (tonifier + prendre du muscle) a la Basic-Fit,
+// + yoga le lundi. Charges de depart prudentes : la premiere seance sert a les caler.
+function appliquerProfilJohanna(){
+  EXO.hipthrust={id:'hipthrust', name:'Hip thrust barre', sets:3, reps:10, restSec:90, initCharge:20, prog:5,
+    muscles:['Fessiers','Ischio-jambiers'], svg:'rdl',
+    tip:'Haut du dos calé sur le banc, barre sur les hanches (avec la mousse). Pousse dans les talons, serre les fessiers en haut 1 seconde, menton rentré. Le bas du dos ne se cambre pas.'};
+  EXO.shoulderpress={id:'shoulderpress', name:'Shoulder press (machine)', sets:3, reps:10, restSec:90, initCharge:15, prog:2.5,
+    muscles:['Épaules','Triceps'], svg:'lateral',
+    tip:'Dos collé au dossier, poignées à hauteur d\u2019épaules. Pousse sans verrouiller les coudes, redescends lentement.'};
+  ETAGE.hipthrust='haut'; ETAGE.shoulderpress='bas';
+  const R={squat:[3,10,20], hipthrust:[3,10,20], incline:[3,10,6], lateral:[3,12,3], presse:[3,12,40], pulldown:[3,10,25],
+    totalabdo:[3,15,25], rdl:[3,10,20], fentes:[3,8,4], rowuni:[3,10,8], curl:[3,12,10], lowrow:[3,10,25],
+    shoulderpress:[3,10,15], pectoral:[3,12,20], triceps:[3,12,10]};
+  Object.keys(R).forEach(function(k){ const e=EXO[k]; e.sets=R[k][0]; e.reps=R[k][1]; e.initCharge=R[k][2]; if(e.restSec>90) e.restSec=90; });
+  EXO.planche.sets=3; EXO.planche.timeReps=30;
+  EXO.sideplank.sets=3; EXO.sideplank.timeReps=20;
+  EXO.sideplank.tip='3 maintiens de 20 secondes côté gauche, puis 3 côté droit, 30 secondes de repos entre chaque. Sur le coude, corps aligné de la tête aux pieds, bassin haut. Genoux pliés si c\u2019est trop dur au début.';
+  SEANCE_1.label='Séance A'; SEANCE_1.sub='Full-body — Bas du corps & poussée';
+  SEANCE_1.exercises=[EXO.squat, EXO.hipthrust, EXO.incline, EXO.lateral, EXO.presse, EXO.pulldown, EXO.totalabdo, EXO.planche];
+  SEANCE_2.label='Séance B'; SEANCE_2.sub='Full-body — Fessiers & dos';
+  SEANCE_2.exercises=[EXO.rdl, EXO.fentes, EXO.rowuni, EXO.curl, EXO.lowrow, EXO.shoulderpress, EXO.pectoral, EXO.triceps, EXO.sideplank];
+  SESSION_ROLE.S1={title:'Bas du corps & poussée', desc:'Squat, hip thrust et presse pour les jambes et les fessiers, développé incliné et élévations pour le haut. Charges légères au début : on cale la technique.'};
+  SESSION_ROLE.S2={title:'Fessiers & dos', desc:'Soulevé de terre roumain et fentes pour l\u2019arrière des jambes, rowing et tirages pour le dos, épaules et bras pour la tonicité.'};
+  STRENGTH_ORDER.length=2;
+}
+// ---- Yoga (Johanna, le lundi) : une activite saisie a la main ----
+function weekYoga(){ return (ST.activities||[]).filter(function(a){ return a&&a.date>=ST.weekStart&&/yoga/i.test(a.type||''); }); }
+function yogaMin(a){ const m=/^(\d+):(\d+)/.exec(a&&a.dur||''); return m?(+m[1])*60+(+m[2]):0; }
+function logYoga(){
+  const el=document.getElementById('yoga-min'); const min=parseInt(el&&el.value,10);
+  if(!(min>0)){ toast('Indique la durée en minutes'); return; }
+  const dur=String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+  ST.activities.push({date:today(), type:'Yoga', titre:'Yoga', dur:dur, src:'manuel'});
+  save(); if(typeof flushSync==='function') flushSync(); renderPick(); toast('Yoga noté : '+min+' min ✓');
+}
+function undoYoga(d){
+  const i=ST.activities.findIndex(function(a){ return a&&a.date===d&&/yoga/i.test(a.type||'')&&a.src==='manuel'; });
+  if(i>=0){ ST.activities.splice(i,1); save(); if(typeof flushSync==='function') flushSync(); renderPick(); toast('Yoga retiré'); }
+}
+function yogaBlocHTML(){
+  const y=weekYoga()[0];
+  return '<div class="form-title" style="margin:18px 0 10px">Yoga</div>'
+    +'<div class="wz-opt" style="cursor:default'+(y?';border-color:var(--accent)':'')+'"><div class="wz-opt-ic" style="font-size:30px">🧘</div>'
+    +'<div style="flex:1;min-width:0"><div class="wz-opt-tt">Yoga · lundi</div>'
+    +(y?'<div class="wz-opt-ds">'+fmtDate(y.date)+' · '+yogaMin(y)+' min · <a href="#" onclick="undoYoga(\''+y.date+'\');return false">annuler</a></div>'
+       :'<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><input type="number" id="yoga-min" value="60" min="5" step="5" inputmode="numeric" style="width:80px"> min'
+        +'<button class="btn btn-primary" style="margin:0;width:auto;padding:0 14px" onclick="logYoga()">Fait ✓</button></div>')
+    +'</div>'+(y?'<span class="wz-badge" style="background:var(--accent);color:#111">fait ✓</span>':'')+'</div>';
+}
+// ---- Choix du profil (page d'accueil sans profil) ----
+function choisirProfil(id){ location.href=location.pathname+'?p='+id; }
+function changerProfil(){ location.href=location.pathname; }
 function lastKnownWeight(){
   const dw=Object.keys(ST.dailyWeights).sort();
   if(dw.length) return ST.dailyWeights[dw[dw.length-1]];
@@ -4459,7 +4559,7 @@ function lastKnownWeight(){
 }
 function nextStrength(){
   const i=STRENGTH_ORDER.indexOf(ST.lastStrength);
-  return i<0?'S1':STRENGTH_ORDER[(i+1)%3];
+  return i<0?'S1':STRENGTH_ORDER[(i+1)%STRENGTH_ORDER.length];
 }
 function sessionMuscles(seance){
   const set=[]; seance.exercises.forEach(e=>e.muscles.forEach(m=>{ if(!set.includes(m)) set.push(m); }));
@@ -4574,6 +4674,7 @@ function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg
 // =================================================================
 // INIT
 // =================================================================
+function demarrer(){
 initPreloaded();
 document.getElementById('b-date').value=today();
 document.getElementById('fb-date').value=today();
@@ -4587,6 +4688,20 @@ document.getElementById('fb-seance').addEventListener('change',populateFeedbackE
 renderHomeBuild();
 renderHomeCount();
 showPage('home');
+}
+if(!PROFIL){
+  document.getElementById('profils').style.display='flex';
+} else {
+  if(JO){
+    appliquerProfilJohanna();
+    // Johanna : seulement les entrainements (+ la sauvegarde, sans laquelle tout peut se perdre)
+    ['tile-menus','tile-poids','tile-holidays'].forEach(function(id){ const t=document.getElementById(id); if(t) t.style.display='none'; });
+    const td=document.getElementById('tile-data'); if(td) td.querySelector('.tile-lbl').textContent='Sauvegarde';
+  }
+  document.getElementById('pfTag').textContent=PROFILS[PROFIL].nom+' · changer';
+  document.title='FitCoach · '+PROFILS[PROFIL].nom;
+  demarrer();
+}
 </script>
 </body>
 </html>
